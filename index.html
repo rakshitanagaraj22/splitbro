@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitBro — Reimagined Splitwise + Pro</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">SB</div>
+        <div class="brand-text">
+          <div class="brand-name">SplitBro</div>
+          <div class="brand-badge">PRO UNLOCKED · AD-FREE</div>
+        </div>
+        <button class="icon-btn mobile-close" id="close-sidebar-btn" title="Close menu">✕</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <nav class="nav-section">
+          <div class="nav-label" data-i18n="nav_workspace">WORKSPACE</div>
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">◈</span><span data-i18n="nav_dashboard">Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="activity">
+            <span class="nav-icon">⏱</span><span data-i18n="nav_activity">Recent Activity</span>
+          </button>
+          <button class="nav-item" data-view="search">
+            <span class="nav-icon">⌕</span><span data-i18n="nav_search">Expense Search</span>
+            <span class="pill-pro">PRO</span>
+          </button>
+          <button class="nav-item" data-view="charts">
+            <span class="nav-icon">◔</span><span data-i18n="nav_charts">Charts & Graphs</span>
+            <span class="pill-pro">PRO</span>
+          </button>
+          <button class="nav-item" data-view="defaults">
+            <span class="nav-icon">⚡</span><span data-i18n="nav_defaults">Default Splits</span>
+            <span class="pill-pro">PRO</span>
+          </button>
+          <button class="nav-item" data-view="currencies">
+            <span class="nav-icon">💱</span><span data-i18n="nav_currencies">Currency FX</span>
+            <span class="pill-pro">PRO</span>
+          </button>
+          <button class="nav-item" data-view="calculators">
+            <span class="nav-icon">🧮</span><span data-i18n="nav_calculators">Fairness Calculators</span>
+          </button>
+        </nav>
+
+        <div class="nav-section">
+          <div class="nav-header-row">
+            <span class="nav-label" data-i18n="nav_groups">GROUPS</span>
+            <button class="mini-add-btn" id="btn-new-group" title="New Group">+ New</button>
+          </div>
+          <div id="sidebar-groups" class="entity-list"></div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-header-row">
+            <span class="nav-label" data-i18n="nav_friends">FRIENDS</span>
+            <button class="mini-add-btn" id="btn-new-friend" title="Add Friend">+ Add</button>
+          </div>
+          <div id="sidebar-friends" class="entity-list"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="user-card-btn" id="btn-open-auth">
+          <div class="avatar" id="sidebar-user-avatar">AR</div>
+          <div class="user-meta">
+            <div class="user-name" id="sidebar-user-name">Alex Rivera</div>
+            <div class="user-sub" id="sidebar-user-currency">USD · Unlimited</div>
+          </div>
+          <span class="caret">⇄</span>
+        </button>
+        <button class="icon-btn" id="btn-open-settings" title="Settings">⚙</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="open-sidebar-btn" title="Open menu">☰</button>
+          <div>
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+            <div class="page-subtitle" id="page-subtitle">Unified balances across groups & friends</div>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="quick-search-wrap">
+            <span class="search-glyph">⌕</span>
+            <input type="text" id="global-search-input" placeholder="Search bills, items, notes, friends... (Ctrl+K)" />
+            <kbd>Ctrl+K</kbd>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="sync-pill online" id="btn-toggle-offline" title="Click to toggle Offline Mode & test Cloud Sync">
+            <span class="sync-dot"></span>
+            <span id="sync-label">Cloud Synced</span>
+          </button>
+          <select id="quick-lang-select" class="compact-select" title="Language">
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="hi">HI</option>
+            <option value="ja">JA</option>
+            <option value="pt">PT</option>
+            <option value="zh">ZH</option>
+          </select>
+          <button class="icon-btn" id="btn-theme-toggle" title="Toggle Dark/Light Theme">◐</button>
+          <button class="btn btn-secondary" id="btn-scan-receipt" data-i18n="btn_scan">📷 Scan Receipt</button>
+          <button class="btn btn-outline" id="btn-open-settle" data-i18n="btn_settle">Settle Up</button>
+          <button class="btn btn-primary" id="btn-add-expense" data-i18n="btn_add_expense">+ Add Expense</button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-view"></main>
+    </div>
+  </div>
+
+  <!-- Slide-over Expense Studio Drawer -->
+  <div class="backdrop hidden" id="expense-backdrop"></div>
+  <aside class="drawer hidden" id="expense-drawer">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title">Add Expense</h2>
+        <div class="drawer-sub">Unlimited expenses · 5 split modes + Receipt Itemization</div>
+      </div>
+      <button class="icon-btn" id="btn-close-expense">✕</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-exp-tab="details">1. Details & Context</button>
+      <button class="tab-btn" data-exp-tab="splits">2. Payers & Splits</button>
+      <button class="tab-btn" data-exp-tab="itemize">3. Scan & Itemize <span class="pill-pro">PRO</span></button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="default-split-banner" class="info-banner hidden">
+        <span id="default-split-banner-text"></span>
+        <button class="btn btn-xs btn-primary" id="btn-apply-default-split">Apply Preset</button>
+      </div>
+
+      <!-- Tab 1: Details -->
+      <div class="exp-tab-panel" id="exp-tab-details">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label>Description</label>
+            <input type="text" id="exp-desc" placeholder="e.g., Dinner at Ramen Nagi, Rent, Flights" />
+          </div>
+          <div class="field">
+            <label>Amount</label>
+            <input type="number" step="0.01" min="0" id="exp-cost" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label>Currency (100+ supported)</label>
+            <select id="exp-currency"></select>
+          </div>
+          <div class="field">
+            <label>Group (optional)</label>
+            <select id="exp-group"></select>
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="exp-category">
+              <option value="general">General</option>
+              <option value="food">Food & Drink</option>
+              <option value="groceries">Groceries</option>
+              <option value="home">Home & Rent</option>
+              <option value="utilities">Utilities</option>
+              <option value="travel">Travel & Lodging</option>
+              <option value="transportation">Transportation</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="life">Life & Health</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="exp-date" />
+          </div>
+          <div class="field">
+            <label>Recurring Schedule</label>
+            <select id="exp-repeat">
+              <option value="none">Does not repeat</option>
+              <option value="weekly">Weekly</option>
+              <option value="biweekly">Every 2 weeks</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label>Quick Split Mode</label>
+            <div class="chip-grid" id="quick-split-mode-chips">
+              <button type="button" class="chip selected" data-qsplit="equal">= Equal</button>
+              <button type="button" class="chip" data-qsplit="percent">% Split by Percentage</button>
+              <button type="button" class="chip" data-qsplit="exact">$ Exact Amounts</button>
+              <button type="button" class="chip" data-qsplit="shares">1x Shares</button>
+              <button type="button" class="chip" data-qsplit="adjustment">+/- Adjustments</button>
+              <button type="button" class="chip" data-qsplit="itemized">🧾 Itemize Receipt</button>
+            </div>
+          </div>
+          <div class="field span-2">
+            <label>Participants</label>
+            <div id="exp-participants-chips" class="chip-grid"></div>
+          </div>
+          <div class="field span-2">
+            <label>Notes</label>
+            <textarea id="exp-notes" rows="2" placeholder="Optional details, invoice # or memo..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Payers & Splits -->
+      <div class="exp-tab-panel hidden" id="exp-tab-splits">
+        <div class="field">
+          <label>Split Method</label>
+          <div class="segmented" id="split-mode-segmented">
+            <button type="button" data-split="equal" class="active">= Equal</button>
+            <button type="button" data-split="exact">$ Exact</button>
+            <button type="button" data-split="percent">% Percent</button>
+            <button type="button" data-split="shares">1x Shares</button>
+            <button type="button" data-split="adjustment">+/- Adjust</button>
+            <button type="button" data-split="itemized">🧾 Itemized</button>
+          </div>
+        </div>
+
+        <div id="percent-helper-bar" class="percent-helper-bar hidden">
+          <div class="percent-bar-top">
+            <span class="mini-label" style="margin:0;">PERCENTAGE SPLIT PRESETS & ALLOCATION</span>
+            <div class="tip-pills">
+              <button type="button" class="btn btn-xs btn-outline" data-pct-preset="50,50">50/50</button>
+              <button type="button" class="btn btn-xs btn-outline" data-pct-preset="60,40">60/40</button>
+              <button type="button" class="btn btn-xs btn-outline" data-pct-preset="70,30">70/30</button>
+              <button type="button" class="btn btn-xs btn-outline" data-pct-preset="80,20">80/20</button>
+              <button type="button" class="btn btn-xs btn-secondary" id="btn-pct-equal">Equal %</button>
+              <button type="button" class="btn btn-xs btn-primary" id="btn-pct-normalize">Normalize to 100%</button>
+            </div>
+          </div>
+          <div class="percent-track" id="percent-track"></div>
+        </div>
+
+        <div class="split-table-wrap">
+          <table class="split-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Paid</th>
+                <th id="split-weight-col-header">Share</th>
+                <th>Owes</th>
+                <th>Net</th>
+              </tr>
+            </thead>
+            <tbody id="split-rows-body"></tbody>
+          </table>
+        </div>
+
+        <div id="split-validation-msg" class="validation-msg"></div>
+
+        <div class="save-default-box">
+          <label class="checkbox-row">
+            <input type="checkbox" id="exp-save-as-default" />
+            <span>Save this split ratio as the default preset for this group/friend</span>
+          </label>
+          <input type="text" id="exp-default-name" class="hidden" placeholder="Preset name (e.g., 60/40 Split)" />
+        </div>
+      </div>
+
+      <!-- Tab 3: Receipt Scan & Itemize -->
+      <div class="exp-tab-panel hidden" id="exp-tab-itemize">
+        <div class="receipt-scanner-box">
+          <div class="scanner-toolbar">
+            <label class="btn btn-secondary btn-sm file-upload-btn">
+              📤 Upload Receipt Image / Text
+              <input type="file" id="receipt-file-input" accept="image/*,.txt" hidden />
+            </label>
+            <select id="sample-receipt-select" class="compact-select">
+              <option value="">Load sample receipt...</option>
+              <option value="restaurant">Sample: Bistro Dinner ($118.40)</option>
+              <option value="grocery">Sample: Market Grocery Run ($84.50)</option>
+              <option value="bar">Sample: Rooftop Bar Tab (€92.00)</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-run-receipt-scan">✨ Auto-Scan Text</button>
+          </div>
+
+          <div class="scanner-split">
+            <div>
+              <label class="mini-label">Receipt Preview / OCR Text</label>
+              <div id="receipt-image-preview-wrap" class="receipt-img-wrap hidden">
+                <img id="receipt-image-preview" alt="Uploaded receipt" />
+              </div>
+              <textarea id="receipt-raw-text" rows="6" placeholder="Paste receipt lines or upload a receipt...&#10;Example:&#10;Osteria Mozza&#10;2x Truffle Pasta 44.00&#10;Margherita Pizza 22.00&#10;Tax 6.10&#10;Tip 13.20"></textarea>
+            </div>
+            <div>
+              <div class="tax-tip-row">
+                <div class="field">
+                  <label>Tax</label>
+                  <input type="number" step="0.01" min="0" id="itemize-tax" value="0.00" />
+                </div>
+                <div class="field">
+                  <label>Tip</label>
+                  <input type="number" step="0.01" min="0" id="itemize-tip" value="0.00" />
+                </div>
+                <div class="field">
+                  <label>Quick Tip %</label>
+                  <div class="tip-pills">
+                    <button type="button" class="btn btn-xs btn-outline" data-tip-pct="15">15%</button>
+                    <button type="button" class="btn btn-xs btn-outline" data-tip-pct="18">18%</button>
+                    <button type="button" class="btn btn-xs btn-outline" data-tip-pct="20">20%</button>
+                  </div>
+                </div>
+              </div>
+              <div class="itemize-summary-card" id="itemize-live-summary">
+                Tax & tip are split proportionally by each friend's item subtotal.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="items-header">
+          <h3>Line Items (tap friends who shared each item)</h3>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-add-line-item">+ Add Item</button>
+        </div>
+        <div id="itemize-items-list" class="itemize-items-list"></div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="live-balance-preview" id="exp-live-preview">Ready to split</div>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-outline" id="btn-cancel-expense">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-save-expense">Save Expense</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modals -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" id="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="icon-btn" id="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="./i18n.js"></script>
+  <script src="./charts.js"></script>
+  <script src="./receipt.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
